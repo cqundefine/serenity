@@ -9,7 +9,9 @@
 #include <AK/ByteString.h>
 #include <AK/Platform.h>
 #include <AK/ScopeGuard.h>
+#include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <sys/cdefs.h>
@@ -43,10 +45,29 @@ ALWAYS_INLINE int graphics_connector_get_head_edid(int fd, GraphicsHeadEDID* inf
         close(edid_fd);
     });
 
-    if (auto rc = read(edid_fd, info->bytes, info->bytes_size); rc < 0) {
-        return rc;
+    auto capacity = info->bytes_size;
+    unsigned total = 0;
+    unsigned char overflow_buffer[128];
+    for (;;) {
+        auto* buffer = total < capacity ? info->bytes + total : overflow_buffer;
+        size_t size = total < capacity ? capacity - total : sizeof(overflow_buffer);
+        auto rc = read(edid_fd, buffer, size);
+        if (rc < 0)
+            return -1;
+        if (rc == 0)
+            break;
+        if (static_cast<unsigned>(rc) > UINT_MAX - total) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        total += rc;
     }
 
+    info->bytes_size = total;
+    if (total > capacity) {
+        errno = EOVERFLOW;
+        return -1;
+    }
     return 0;
 }
 

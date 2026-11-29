@@ -15,11 +15,12 @@
 
 namespace Kernel {
 
-DisplayConnector::DisplayConnector(PhysicalAddress framebuffer_address, size_t framebuffer_resource_size, Memory::MemoryType memory_type, Capabilities capabilities)
+DisplayConnector::DisplayConnector(PhysicalAddress framebuffer_address, size_t framebuffer_resource_size, Memory::MemoryType memory_type, Capabilities capabilities, Memory::AnonymousVMObject* backing_framebuffer)
     : CharacterDevice(MajorAllocation::CharacterDeviceFamily::GPU, GraphicsManagement::the().allocate_minor_device_number())
     , m_capabilities(capabilities)
     , m_memory_type(memory_type)
     , m_framebuffer_at_arbitrary_physical_range(false)
+    , m_backing_framebuffer(backing_framebuffer)
     , m_framebuffer_address(framebuffer_address)
     , m_framebuffer_resource_size(framebuffer_resource_size)
 {
@@ -75,7 +76,13 @@ ErrorOr<void> DisplayConnector::allocate_framebuffer_resources(size_t rounded_si
     VERIFY((rounded_size % PAGE_SIZE) == 0);
     if (!m_framebuffer_at_arbitrary_physical_range) {
         VERIFY(m_framebuffer_address.value().page_base() == m_framebuffer_address.value());
-        m_shared_framebuffer_vmobject = TRY(Memory::SharedFramebufferVMObject::try_create_for_physical_range(m_framebuffer_address.value(), rounded_size));
+        if (m_backing_framebuffer) {
+            if (m_backing_framebuffer->size() != rounded_size)
+                return Error::from_errno(EINVAL);
+            m_shared_framebuffer_vmobject = TRY(Memory::SharedFramebufferVMObject::try_create_with_framebuffer(*m_backing_framebuffer));
+        } else {
+            m_shared_framebuffer_vmobject = TRY(Memory::SharedFramebufferVMObject::try_create_for_physical_range(m_framebuffer_address.value(), rounded_size));
+        }
         m_framebuffer_region = TRY(MM.allocate_mmio_kernel_region(m_framebuffer_address.value().page_base(), rounded_size, "Framebuffer"sv, Memory::Region::Access::ReadWrite, m_memory_type));
     } else {
         m_shared_framebuffer_vmobject = TRY(Memory::SharedFramebufferVMObject::try_create_at_arbitrary_physical_range(rounded_size));
@@ -118,6 +125,8 @@ ErrorOr<void> DisplayConnector::after_inserting()
         m_framebuffer_resource_size = 16 * MiB;
     } else {
         if (auto allocation_result = allocate_framebuffer_resources(result_or_error.release_value()); allocation_result.is_error()) {
+            if (m_backing_framebuffer)
+                return allocation_result.release_error();
             // NOTE: The amount of framebuffer resource being specified is too big, use 16 MiB just to get going.
             TRY(allocate_framebuffer_resources(16 * MiB));
             m_framebuffer_resource_size = 16 * MiB;

@@ -60,7 +60,7 @@ public:
 protected:
     ErrorOr<void> set_edid_bytes(ByteBuffer edid_bytes);
 
-    DisplayConnector(PhysicalAddress framebuffer_address, size_t framebuffer_resource_size, Memory::MemoryType, Capabilities);
+    DisplayConnector(PhysicalAddress framebuffer_address, size_t framebuffer_resource_size, Memory::MemoryType, Capabilities, Memory::AnonymousVMObject* backing_framebuffer = nullptr);
     DisplayConnector(size_t framebuffer_resource_size, Memory::MemoryType, Capabilities);
 
     void enable_console();
@@ -116,6 +116,7 @@ private:
 
     Memory::MemoryType m_memory_type { Memory::MemoryType::NonCacheable };
     bool const m_framebuffer_at_arbitrary_physical_range { false };
+    LockRefPtr<Memory::AnonymousVMObject> m_backing_framebuffer;
 
 protected:
     Optional<PhysicalAddress> const m_framebuffer_address;

@@ -9,6 +9,7 @@
 #include <Kernel/Bus/PCI/API.h>
 #include <Kernel/Devices/GPU/3dfx/GraphicsAdapter.h>
 #include <Kernel/Devices/GPU/Bochs/GraphicsAdapter.h>
+#include <Kernel/Devices/GPU/IntelHD/Adapter.h>
 #include <Kernel/Devices/GPU/Management.h>
 #include <Kernel/Devices/GPU/VMWare/GraphicsAdapter.h>
 #include <Kernel/Devices/GPU/VirtIO/GraphicsAdapter.h>
@@ -17,7 +18,6 @@
 namespace Kernel {
 
 static Singleton<GraphicsManagement> s_the;
-
 extern Atomic<Graphics::Console*> g_boot_console;
 
 GraphicsManagement& GraphicsManagement::the()
@@ -82,6 +82,7 @@ struct PCIGraphicsDriverInitializer {
 };
 
 static constexpr PCIGraphicsDriverInitializer s_initializers[] = {
+    { IntelHD::Adapter::probe, IntelHD::Adapter::create },
     { BochsGraphicsAdapter::probe, BochsGraphicsAdapter::create },
     { VirtIOGraphicsAdapter::probe, VirtIOGraphicsAdapter::create },
     { VMWareGraphicsAdapter::probe, VMWareGraphicsAdapter::create },
@@ -179,7 +180,9 @@ UNMAP_AFTER_INIT bool GraphicsManagement::initialize()
     // as there is likely never a valid framebuffer at this physical address.
     // Note: We only support RGB framebuffers. Any other format besides RGBX (and RGBA) or BGRX (and BGRA) is obsolete
     // and is not useful for us.
-    if (m_graphics_devices.is_empty() && boot_framebuffer_usable) {
+    if (m_graphics_devices.is_empty()
+        && !g_boot_info.boot_framebuffer.paddr.is_null()
+        && g_boot_info.boot_framebuffer.type == BootFramebufferType::BGRx8888) {
         initialize_preset_resolution_generic_display_connector();
         return true;
     }

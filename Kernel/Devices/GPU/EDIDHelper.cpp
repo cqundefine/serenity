@@ -81,4 +81,70 @@ ErrorOr<ByteBuffer> generate_edid_for_generic_monitor(Optional<Array<u8, 3>> pos
     return ByteBuffer::copy(virtual_monitor_edid);
 }
 
+constexpr I2C::Address DDC_EDID_ADDRESS { 0x50 };
+constexpr I2C::Address DDC_EDID_SEGMENT_ADDRESS { 0x30 };
+
+static ErrorOr<void> read_edid_block(I2C::Controller& controller, u32 block, Bytes read_buffer)
+{
+    u8 segment = block / 2;
+    u8 offset = (block % 2) * 128;
+
+    if (segment > 0) {
+        Array<I2C::Transfer, 3> transfers {
+            I2C::WriteTransfer { DDC_EDID_SEGMENT_ADDRESS, { &segment, 1 } },
+            I2C::WriteTransfer { DDC_EDID_ADDRESS, { &offset, 1 } },
+            I2C::ReadTransfer { DDC_EDID_ADDRESS, read_buffer },
+        };
+        return controller.do_transfers(transfers);
+    }
+
+    Array<I2C::Transfer, 2> transfers {
+        I2C::WriteTransfer { DDC_EDID_ADDRESS, { &offset, 1 } },
+        I2C::ReadTransfer { DDC_EDID_ADDRESS, read_buffer },
+    };
+    return controller.do_transfers(transfers);
+}
+
+ErrorOr<ByteBuffer> read_edid_over_i2c(I2C::Controller& controller)
+{
+    ByteBuffer edid;
+    Array<u8, 128> read_buffer {};
+    u32 block_count = 1;
+
+    for (u32 block = 0; block < block_count; block++) {
+        auto result = read_edid_block(controller, block, read_buffer);
+        if (result.is_error()) {
+            dbgln("IntelHD: Retrying EDID read after error: {}", result.error());
+            result = read_edid_block(controller, block, read_buffer);
+        }
+        TRY(result);
+        dbgln("IntelHD: EDID block {:hex-dump}:", read_buffer.span());
+
+        u8 checksum = 0;
+        for (u8 byte : read_buffer)
+            checksum += byte;
+
+        if (checksum != 0) {
+            dbgln("IntelHD: EDID block {} has an invalid checksum", block);
+            return EINVAL;
+        }
+
+        if (block == 0) {
+            constexpr Array<u8, 8> header { 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00 };
+            for (size_t i = 0; i < header.size(); ++i) {
+                if (read_buffer[i] != header[i]) {
+                    dbgln("IntelHD: Invalid EDID header");
+                    return EINVAL;
+                }
+            }
+
+            block_count += read_buffer[126];
+        }
+
+        TRY(edid.try_append(read_buffer.data(), read_buffer.size()));
+    }
+
+    return edid;
+}
+
 }

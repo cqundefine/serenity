@@ -82,10 +82,22 @@ set(KERNEL_SOURCES
     Devices/GPU/Console/GenericFramebufferConsole.cpp
     Devices/GPU/Console/ContiguousFramebufferConsole.cpp
     Devices/GPU/DisplayConnector.cpp
+    Devices/GPU/DisplayPort/AUX.cpp
+    Devices/GPU/DisplayPort/DCPD.cpp
+    Devices/GPU/DisplayPort/LinkTraining.cpp
     Devices/GPU/EDIDHelper.cpp
     Devices/GPU/Generic/DisplayConnector.cpp
     Devices/GPU/Generic/SimpleFramebuffer.cpp
     Devices/GPU/Management.cpp
+    Devices/GPU/IntelHD/Adapter.cpp
+    Devices/GPU/IntelHD/DDI.cpp
+    Devices/GPU/IntelHD/DisplayConnector.cpp
+    Devices/GPU/IntelHD/GMBUS.cpp
+    Devices/GPU/IntelHD/DPLL.cpp
+    Devices/GPU/IntelHD/GGTT.cpp
+    Devices/GPU/IntelHD/Plane.cpp
+    Devices/GPU/IntelHD/Transcoder.cpp
+    Devices/GPU/IntelHD/VBT.cpp
     Devices/GPU/VMWare/Console.cpp
     Devices/GPU/VMWare/GraphicsAdapter.cpp
     Devices/GPU/VMWare/DisplayConnector.cpp

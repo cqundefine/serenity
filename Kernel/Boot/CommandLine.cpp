@@ -13,7 +13,7 @@
 namespace Kernel {
 
 static char s_cmd_line[1024];
-static constexpr StringView s_embedded_cmd_line = ""sv;
+static constexpr StringView s_embedded_cmd_line = "serial_debug root=PARTUUID:c294ea8c-7170-45b0-ab22-7f277c380dec"sv;
 static CommandLine* s_the;
 
 UNMAP_AFTER_INIT void CommandLine::early_initialize(StringView cmd_line)
@@ -186,7 +186,7 @@ bool CommandLine::is_pc_speaker_enabled() const
 
 UNMAP_AFTER_INIT StringView CommandLine::root_device() const
 {
-    return lookup("root"sv).value_or("lun0:0:0"sv);
+    return lookup("root"sv).value_or("PARTUUID:c294ea8c-7170-45b0-ab22-7f277c380dec"sv);
 }
 
 bool CommandLine::is_nvme_polling_enabled() const

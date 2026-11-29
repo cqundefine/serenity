@@ -16,7 +16,7 @@
 #endif
 
 #define MAX_KERNEL_SIZE 0x4000000
-#define KERNEL_PD_SIZE 0x31000000
+#define KERNEL_PD_SIZE 0x3FE00000
 
 // FIXME: This should be using the define from Sections.h, but that currently is not possible
 //        and causes linker errors, because Sections.h includes BootInfo.h.

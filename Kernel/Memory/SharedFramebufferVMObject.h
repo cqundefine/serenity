@@ -55,6 +55,7 @@ public:
 
     static ErrorOr<NonnullLockRefPtr<SharedFramebufferVMObject>> try_create_for_physical_range(PhysicalAddress paddr, size_t size);
     static ErrorOr<NonnullLockRefPtr<SharedFramebufferVMObject>> try_create_at_arbitrary_physical_range(size_t size);
+    static ErrorOr<NonnullLockRefPtr<SharedFramebufferVMObject>> try_create_with_framebuffer(AnonymousVMObject&);
     virtual ErrorOr<NonnullLockRefPtr<VMObject>> try_clone() override { return Error::from_errno(ENOTIMPL); }
 
     void switch_to_fake_sink_framebuffer_writes(Badge<Kernel::DisplayConnector>);

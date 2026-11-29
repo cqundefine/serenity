@@ -13,17 +13,25 @@ namespace Kernel::Memory {
 ErrorOr<NonnullLockRefPtr<SharedFramebufferVMObject>> SharedFramebufferVMObject::try_create_for_physical_range(PhysicalAddress paddr, size_t size)
 {
     auto real_framebuffer_vmobject = TRY(AnonymousVMObject::try_create_for_physical_range(paddr, size));
-    auto new_physical_pages = TRY(VMObject::try_create_physical_pages(size));
-    auto committed_pages = TRY(MM.commit_physical_pages(ceil_div(size, static_cast<size_t>(PAGE_SIZE))));
-    auto vm_object = TRY(adopt_nonnull_lock_ref_or_enomem(new (nothrow) SharedFramebufferVMObject(move(new_physical_pages), move(committed_pages), real_framebuffer_vmobject)));
-    TRY(vm_object->create_fake_writes_framebuffer_vm_object());
-    TRY(vm_object->create_real_writes_framebuffer_vm_object());
-    return vm_object;
+    return try_create_with_framebuffer(real_framebuffer_vmobject);
 }
 
 ErrorOr<NonnullLockRefPtr<SharedFramebufferVMObject>> SharedFramebufferVMObject::try_create_at_arbitrary_physical_range(size_t size)
 {
     auto real_framebuffer_vmobject = TRY(AnonymousVMObject::try_create_with_size(size, AllocationStrategy::AllocateNow));
+    return try_create_with_framebuffer(real_framebuffer_vmobject);
+}
+
+ErrorOr<NonnullLockRefPtr<SharedFramebufferVMObject>> SharedFramebufferVMObject::try_create_with_framebuffer(AnonymousVMObject& real_framebuffer_vmobject)
+{
+    if (real_framebuffer_vmobject.is_purgeable())
+        return EINVAL;
+    for (auto const& page : real_framebuffer_vmobject.physical_pages()) {
+        if (!page || page->is_shared_zero_page() || page->is_lazy_committed_page())
+            return EINVAL;
+    }
+
+    auto size = real_framebuffer_vmobject.size();
     auto new_physical_pages = TRY(VMObject::try_create_physical_pages(size));
     auto committed_pages = TRY(MM.commit_physical_pages(ceil_div(size, static_cast<size_t>(PAGE_SIZE))));
     auto vm_object = TRY(adopt_nonnull_lock_ref_or_enomem(new (nothrow) SharedFramebufferVMObject(move(new_physical_pages), move(committed_pages), real_framebuffer_vmobject)));

@@ -359,10 +359,10 @@ void init_stage2(void*)
 
     (void)PCSpeakerDevice::must_create().leak_ref();
 
-#if ARCH(X86_64)
-    VMWareBackdoor::the(); // don't wait until first mouse packet
-    MUST(InputManagement::the().initialize_i8042_controller());
-#endif
+    // #if ARCH(X86_64)
+    //     VMWareBackdoor::the(); // don't wait until first mouse packet
+    //     MUST(InputManagement::the().initialize_i8042_controller());
+    // #endif
 
     GraphicsManagement::the().initialize();
     VirtualConsole::initialize_consoles();
@@ -457,9 +457,9 @@ UNMAP_AFTER_INIT void setup_serial_debug()
     // serial_debug will output all the dbgln() data to COM1 at
     // 8-N-1 57600 baud. this is particularly useful for debugging the boot
     // process on live hardware.
-    if (s_kernel_cmdline.contains("serial_debug"sv)) {
-        set_serial_debug_enabled(true);
-    }
+    set_serial_debug_enabled(true);
+    // if (s_kernel_cmdline.contains("serial_debug"sv)) {
+    // }
 
     if (s_kernel_cmdline.contains("pci_serial_debug"sv)) {
         set_pci_serial_debug_enabled(true);

@@ -220,7 +220,7 @@ ErrorOr<Parser> Parser::from_display_connector_device(int display_connector_fd)
         return Error::from_errno(err);
     }
 
-    auto edid_byte_buffer = TRY(ByteBuffer::copy((void const*)edid_bytes, sizeof(edid_bytes)));
+    auto edid_byte_buffer = TRY(ByteBuffer::copy((void const*)edid_bytes, edid_info.bytes_size));
     return from_bytes(move(edid_byte_buffer));
 }
 
