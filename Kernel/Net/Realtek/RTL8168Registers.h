@@ -9,133 +9,128 @@
 
 #include <AK/EnumBits.h>
 #include <AK/Types.h>
+#include <Kernel/Library/IORegion.h>
 
 namespace Kernel {
 
 enum class RTL8168Register : u16 {
-    MACAddress = 0x00,
-    MulticastAddress0 = 0x08,
-    MulticastAddress4 = 0x0C,
-
-    TXAddress = 0x20,
-
-    Command = 0x37,
-    TXStart = 0x38,
-    InterruptMask = 0x3C,
-    InterruptStatus = 0x3E,
-    TXConfig = 0x40,
-    RXConfig = 0x44,
-
     CFG9346 = 0x50,
-    Config0 = 0x51,
-    Config1 = 0x52,
-    Config2 = 0x53,
-    Config3 = 0x54,
-    Config4 = 0x55,
-    Config5 = 0x56,
-
-    MultipleInterrupt = 0x5C,
 
     PHYAccess = 0x60,
 
-    CSIData = 0x64,
-    CSIAddress = 0x68,
-
     PHYStatus = 0x6C,
-
-    MACDebug = 0x6D,
-    GPIO = 0x6E,
-    PMCH = 0x6F,
-
-    ERIData = 0x70,
-    ERIAddress = 0x74,
-    EPHYAccess = 0x80,
-
-    OCPData = 0xB0,
-    OCPAddress = 0xB4,
-    GPHYOCP = 0xB8,
-
-    DLLPR = 0xD0,
-    Debug = 0xD1,
-    MCU = 0xD3,
-    RMS = 0xDA,
-
-    CPlusCommand = 0xE0,
-    InterruptModeration = 0xE2,
-    RXAddress = 0xE4,
-
-    MaxTXPacketSize = 0xEC,
-    Misc = 0xF0,
-    Misc1 = 0xF2,
 
     IBCR0 = 0xF8,
     IBCR2 = 0xF9,
     IBISR0 = 0xFB,
 
-    INT_CFG0_8125 = 0x34,
-    InterruptMask_8125 = 0x38,
-    InterruptStatus_8125 = 0x3C,
-    INT_CFG1_8125 = 0x7A,
     TXStart_8125 = 0x90,
-    RSS_CTRL_8125 = 0x4500,
-    Q_NUM_CTRL_8125 = 0x4800,
 };
 
-enum Interrupt : u32 {
-    RXOK = 1 << 0,
-    RXError = 1 << 1,
-    TXOK = 1 << 2,
-    TXError = 1 << 3,
-    RXOverflow = 1 << 4,
-    LinkChange = 1 << 5,
-    RXFIFOOverflow = 1 << 6,
-    SystemError = 1 << 15,
+using MACAddressRegister = RegisterArrayDescription<u8, 0x00, 6>;
+
+using MulticastAddress0 = RegisterDescription<u32, 0x08>;
+using MulticastAddress4 = RegisterDescription<u32, 0x0C>;
+
+using TXAddressLow = RegisterDescription<u32, 0x20>;
+using TXAddressHigh = RegisterDescription<u32, 0x24>;
+
+struct Interrupts {
+    using Storage = u32;
+
+    using SystemError = Field<Interrupts, 15, 1, bool>;
+    using RXFIFOOverflow = Field<Interrupts, 6, 1, bool>;
+    using LinkChange = Field<Interrupts, 5, 1, bool>;
+    using RXOverflow = Field<Interrupts, 4, 1, bool>;
+    using TXError = Field<Interrupts, 3, 1, bool>;
+    using TXOK = Field<Interrupts, 2, 1, bool>;
+    using RXError = Field<Interrupts, 1, 1, bool>;
+    using RXOK = Field<Interrupts, 0, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(Interrupt);
 
-enum Command : u8 {
-    TXEnable = 1 << 2,
-    RXEnable = 1 << 3,
-    Reset = 1 << 4,
-    Stop = 1 << 7,
+using InterruptMask = RegisterDescription<u16, 0x3C>;
+using InterruptStatus = RegisterDescription<u16, 0x3E>;
+
+using InterruptMask8125 = RegisterDescription<u32, 0x38>;
+using InterruptStatus8125 = RegisterDescription<u32, 0x3C>;
+
+struct Command : RegisterDescription<Command, 0x37> {
+    using Storage = u8;
+
+    using Stop = Field<Command, 7, 1, bool>;
+    using Reset = Field<Command, 4, 1, bool>;
+    using RXEnable = Field<Command, 3, 1, bool>;
+    using TXEnable = Field<Command, 2, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(Command);
 
-enum TXStart : u8 {
-    Start = 1 << 6,
+struct TXStart : RegisterDescription<TXStart, 0x38> {
+    using Storage = u8;
+    using Start = Field<TXStart, 6, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(TXStart);
 
-enum TXConfig : u32 {
-    MaxTXDMAUnlimited = 7 << 8,
-    Empty = 1 << 11,
-    InterFrameGap = 3 << 24,
+struct TXConfig : RegisterDescription<TXConfig, 0x40> {
+    using Storage = u32;
+
+    enum class InterFrameGapValue : u8 {
+        Default = 0b11,
+    };
+    using InterFrameGap = Field<TXConfig, 24, 2, InterFrameGapValue>;
+
+    using Empty = Field<TXConfig, 11, 1, bool>;
+
+    enum class MaxDMABurstSizeValue : u8 {
+        _16Bytes = 0b000,
+        _32Bytes = 0b001,
+        _64Bytes = 0b010,
+        _128Bytes = 0b011,
+        _256Bytes = 0b100,
+        _512Bytes = 0b101,
+        _1024Bytes = 0b110,
+        Unlimited = 0b111,
+    };
+    using MaxDMABurstSize = Field<TXConfig, 8, 3, MaxDMABurstSizeValue>;
 };
-AK_ENUM_BITWISE_OPERATORS(TXConfig);
 
-enum RXConfig : u32 {
-    AcceptAll = 1 << 0,
-    AcceptPhysicalMatch = 1 << 1,
-    AcceptMulticast = 1 << 2,
-    AcceptBroadcast = 1 << 3,
-    AcceptRunt = 1 << 4,
-    AcceptError = 1 << 5,
+struct RXConfig : RegisterDescription<RXConfig, 0x44> {
+    using Storage = u32;
 
-    AcceptMask = AcceptAll | AcceptPhysicalMatch | AcceptMulticast | AcceptBroadcast | AcceptRunt | AcceptError,
+    using FetchDefault8125 = Field<RXConfig, 30, 1, bool>;
 
-    MaxRXDMAUnlimited = 7 << 8,
+    using _128IntEnable = Field<RXConfig, 15, 1, bool>;
+    using MultiEnable = Field<RXConfig, 14, 1, bool>;
 
-    EarlyOff = 1 << 11,
-    PauseSlot = 1 << 11,
+    enum class RXFIFOThresholdValue : u8 {
+        _64Bytes = 0b010,
+        _128Bytes = 0b011,
+        _256Bytes = 0b100,
+        _512Bytes = 0b101,
+        _1024Bytes = 0b110,
+        NoRXThreshold = 0b111,
+    };
+    using RXFIFOThreshold = Field<RXConfig, 13, 3, RXFIFOThresholdValue>;
 
-    NoRXThreshold = 7 << 13,
+    using EarlyOff = Field<RXConfig, 11, 1, bool>;
+    using PauseSlot = Field<RXConfig, 11, 1, bool>;
 
-    MultiEnable = 1 << 14,
-    _128IntEnable = 1 << 15,
+    enum class MaxDMABurstSizeValue : u8 {
+        _16Bytes = 0b000,
+        _32Bytes = 0b001,
+        _64Bytes = 0b010,
+        _128Bytes = 0b011,
+        _256Bytes = 0b100,
+        _512Bytes = 0b101,
+        _1024Bytes = 0b110,
+        Unlimited = 0b111,
+    };
+    using MaxDMABurstSize = Field<RXConfig, 8, 3, MaxDMABurstSizeValue>;
 
-    FetchDefault8125 = 1 << 30,
+    using AcceptError = Field<RXConfig, 5, 1, bool>;
+    using AcceptRunt = Field<RXConfig, 4, 1, bool>;
+    using AcceptBroadcast = Field<RXConfig, 3, 1, bool>;
+    using AcceptMulticast = Field<RXConfig, 2, 1, bool>;
+    using AcceptPhysicalMatch = Field<RXConfig, 1, 1, bool>;
+    using AcceptAll = Field<RXConfig, 0, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(RXConfig);
 
 enum CFG9346 : u8 {
     EEM0 = 1 << 6,
@@ -144,29 +139,43 @@ enum CFG9346 : u8 {
 };
 AK_ENUM_BITWISE_OPERATORS(CFG9346);
 
-enum Config1 : u8 {
-    SpeedDown = 1 << 4,
+struct Config1 : RegisterDescription<Config1, 0x52> {
+    using Storage = u8;
+    using Unknown = Field<Config1, 5, 1, bool>;
+    using SpeedDown = Field<Config1, 4, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(Config1);
 
-enum Config2 : u8 {
-    ClockRequestEnable = 1 << 7,
+struct Config2 : RegisterDescription<Config2, 0x53> {
+    using Storage = u8;
+    using ClockRequestEnable = Field<Config2, 7, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(Config2);
 
-enum Config3 : u8 {
-    BeaconEnable = 1 << 0,
-    ReadyToL23 = 1 << 1,
+struct Config3 : RegisterDescription<Config3, 0x54> {
+    using Storage = u8;
+    using ReadyToL23 = Field<Config3, 1, 1, bool>;
+    using BeaconEnable = Field<Config3, 0, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(Config3);
 
-enum Config5 : u8 {
-    ASPMEnable = 1 << 0,
-    SPIEnable = 1 << 3,
+struct Config4 : RegisterDescription<Config4, 0x55> {
+    using Storage = u8;
+    using Reserved = Field<Config4, 0, 8, u8>;
 };
-AK_ENUM_BITWISE_OPERATORS(Config5);
+
+struct Config5 : RegisterDescription<Config5, 0x56> {
+    using Storage = u8;
+    using SPIEnable = Field<Config5, 3, 1, bool>;
+    using ASPMEnable = Field<Config5, 0, 1, bool>;
+};
+
+struct MultipleInterrupt : RegisterDescription<MultipleInterrupt, 0x5C> {
+    using Storage = u16;
+    using Unknown = Field<MultipleInterrupt, 0, 12, u16>;
+};
 
 constexpr u32 PHY_FLAG = 1u << 31;
+
+using CSIData = RegisterDescription<u32, 0x64>;
+using CSIAddress = RegisterDescription<u32, 0x68>;
 
 constexpr u32 CSI_FLAG = 1u << 31;
 constexpr u32 CSI_BYTE_ENABLE = 0xF000;
@@ -188,10 +197,23 @@ enum PHYStatus : u32 {
 };
 AK_ENUM_BITWISE_OPERATORS(PHYStatus);
 
-enum GPIO : u8 {
-    Enable = 0x1,
+struct MACDebug : RegisterDescription<MACDebug, 0x6D> {
+    using Storage = u8;
+    using Unknown = Field<MACDebug, 7, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(GPIO);
+
+struct GPIO : RegisterDescription<GPIO, 0x6E> {
+    using Storage = u8;
+    using Enable = Field<GPIO, 0, 1, bool>;
+};
+
+struct PMCH : RegisterDescription<PMCH, 0x6F> {
+    using Storage = u8;
+    using Unknown = Field<PMCH, 6, 2, u8>;
+};
+
+using ERIData = RegisterDescription<u32, 0x70>;
+using ERIAddress = RegisterDescription<u32, 0x74>;
 
 constexpr u32 ERI_FLAG = 0x80000000;
 constexpr u32 ERI_MASK_0001 = 0x1000;
@@ -201,56 +223,79 @@ constexpr u32 ERI_MASK_0101 = 0x5000;
 constexpr u32 ERI_MASK_1111 = 0xF000;
 constexpr u32 ERI_EXGMAC = 0x0;
 
+using EPHYAccess = RegisterDescription<u32, 0x80>;
 constexpr u32 EPHY_FLAG = 1u << 31;
+
+using OCPData = RegisterDescription<u32, 0xB0>;
+using OCPAddress = RegisterDescription<u32, 0xB4>;
+using GPHYOCP = RegisterDescription<u32, 0xB8>;
 
 constexpr u32 OCP_FLAG = 0x80000000;
 constexpr u32 OCP_STANDARD_PHY_BASE = 0xA400;
 
-enum DLLPR : u8 {
-    PFMEnable = 0x40,
-    TX10MPSEnable = 0x80,
-};
-AK_ENUM_BITWISE_OPERATORS(DLLPR);
-
-enum Debug : u8 {
-    FixNAK1 = 1 << 3,
-    FixNAK2 = 1 << 4,
-};
-AK_ENUM_BITWISE_OPERATORS(Debug);
-
-enum MCU : u8 {
-    LinkListReady = 1 << 1,
-    RXEmpty = 1 << 4,
-    TXEmpty = 1 << 5,
-    NowIsOOB = 1 << 7,
+struct DLLPR : RegisterDescription<DLLPR, 0xD0> {
+    using Storage = u8;
+    using TX10MPSEnable = Field<DLLPR, 7, 1, bool>;
+    using PFMEnable = Field<DLLPR, 6, 1, bool>;
 };
 
-enum CPlusCommand : u16 {
-    VerifyChecksum = 1 << 5,
-    VLANStrip = 1 << 6,
-    PacketControlDisable = 1 << 7,
-    ASF = 1 << 8,
-    CXPL_DBG_SEL = 1 << 9,
-    ForceTXFlowEnable = 1 << 10,
-    ForceRXFlowEnable = 1 << 11,
-    ForceHalfDuplex = 1 << 12,
-    MacDBGOOE = 1 << 14,
-    EnableBist = 1 << 15,
+struct Debug : RegisterDescription<Debug, 0xD1> {
+    using Storage = u8;
+    using FixNAK2 = Field<Debug, 4, 1, bool>;
+    using FixNAK1 = Field<Debug, 3, 1, bool>;
+    using Unknown = Field<Debug, 1, 2, u8>;
 };
-AK_ENUM_BITWISE_OPERATORS(CPlusCommand);
 
+struct MCU : RegisterDescription<MCU, 0xD3> {
+    using Storage = u8;
+
+    using NowIsOOB = Field<MCU, 7, 1, bool>;
+    using TXEmpty = Field<MCU, 5, 1, bool>;
+    using RXEmpty = Field<MCU, 4, 1, bool>;
+    using LinkListReady = Field<MCU, 1, 1, bool>;
+};
+
+using ReceiveMaximumSize = RegisterDescription<u16, 0xDA>;
+
+struct CPlusCommand : RegisterDescription<CPlusCommand, 0xE0> {
+    using Storage = u16;
+    using EnableBist = Field<CPlusCommand, 15, 1, bool>;
+    using MacDBGOOE = Field<CPlusCommand, 14, 1, bool>;
+    using ForceHalfDuplex = Field<CPlusCommand, 12, 1, bool>;
+    using ForceRXFlowEnable = Field<CPlusCommand, 11, 1, bool>;
+    using ForceTXFlowEnable = Field<CPlusCommand, 10, 1, bool>;
+    using CXPL_DBG_SEL = Field<CPlusCommand, 9, 1, bool>;
+    using ASF = Field<CPlusCommand, 8, 1, bool>;
+    using PacketControlDisable = Field<CPlusCommand, 7, 1, bool>;
+    using VLANStrip = Field<CPlusCommand, 6, 1, bool>;
+    using VerifyChecksum = Field<CPlusCommand, 5, 1, bool>;
+    using Unknown = Field<CPlusCommand, 0, 1, bool>;
+};
+
+using InterruptModeration = RegisterDescription<u16, 0xE2>;
+
+using RXAddressLow = RegisterDescription<u32, 0xE4>;
+using RXAddressHigh = RegisterDescription<u32, 0xE8>;
+
+using MaxTXPacketSize = RegisterDescription<u8, 0xEC>;
 constexpr u8 MTPS_JUMBO = 0x3F;
 
-enum Misc : u32 {
-    RXDVGateEnable = 1 << 19,
-    PWMEnable = 1 << 22,
-};
-AK_ENUM_BITWISE_OPERATORS(Misc);
+struct Misc : RegisterDescription<Misc, 0xF0> {
+    using Storage = u32;
 
-enum Misc1 : u8 {
-    PFMD3ColdEnable = 0x40,
+    using PWMEnable = Field<Misc, 22, 1, bool>;
+    using RXDVGateEnable = Field<Misc, 19, 1, bool>;
 };
-AK_ENUM_BITWISE_OPERATORS(Misc1);
+
+struct Misc1 : RegisterDescription<Misc1, 0xF2> {
+    using Storage = u8;
+    using PFMD3ColdEnable = Field<Misc1, 6, 1, bool>;
+};
+
+using INT_CFG0_8125 = RegisterDescription<u8, 0x34>;
+using INT_CFG1_8125 = RegisterDescription<u16, 0x7A>;
+using RSS_CTRL_8125 = RegisterDescription<u32, 0x4500>;
+using Q_NUM_CTRL_8125 = RegisterDescription<u16, 0x4800>;
 
 constexpr u8 PHY_REG_BMCR = 0x00;
 constexpr u8 PHY_REG_ANAR = 0x4;

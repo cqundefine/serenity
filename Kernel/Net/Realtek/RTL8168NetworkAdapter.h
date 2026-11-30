@@ -13,6 +13,7 @@
 #include <Kernel/Bus/PCI/Device.h>
 #include <Kernel/Interrupts/IRQHandler.h>
 #include <Kernel/Interrupts/PCIIRQHandler.h>
+#include <Kernel/Library/IORegion.h>
 #include <Kernel/Library/IOWindow.h>
 #include <Kernel/Net/NetworkAdapter.h>
 #include <Kernel/Security/Random.h>
@@ -43,7 +44,7 @@ private:
     static constexpr size_t number_of_rx_descriptors = 256;
     static constexpr size_t number_of_tx_descriptors = 256;
 
-    RTL8168NetworkAdapter(StringView, PCI::DeviceIdentifier const&, NonnullOwnPtr<IOWindow> registers_io_window);
+    RTL8168NetworkAdapter(StringView, PCI::DeviceIdentifier const&, NonnullOwnPtr<IOWindow> registers_io_window, MMIORegion region);
 
     bool handle_interrupt();
 
@@ -258,6 +259,8 @@ private:
     u16 ocp_phy_in(u32 address);
 
     OwnPtr<InterruptHandler> m_interrupt_handler;
+
+    MMIORegion m_region;
 
     ChipVersion m_version { ChipVersion::Unknown };
     NonnullOwnPtr<IOWindow> m_registers_io_window;
