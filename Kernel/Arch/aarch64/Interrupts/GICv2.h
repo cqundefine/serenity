@@ -9,6 +9,7 @@
 #include <Kernel/Arch/aarch64/IRQController.h>
 #include <Kernel/Firmware/DeviceTree/Device.h>
 #include <Kernel/Firmware/DeviceTree/InterruptController.h>
+#include <Kernel/Library/IORegion.h>
 #include <Kernel/Memory/TypedMapping.h>
 
 // GICv2 Architecture Specification: https://documentation-service.arm.com/static/5f8ff21df86e16515cdbfafe
@@ -39,12 +40,14 @@ public:
     struct CPUInterfaceRegisters;
 
 private:
-    GICv2(Memory::TypedMapping<DistributorRegisters volatile>, Memory::TypedMapping<CPUInterfaceRegisters volatile>);
+    GICv2(Memory::TypedMapping<u8>, Memory::TypedMapping<u8>);
 
     ErrorOr<void> initialize();
 
-    Memory::TypedMapping<DistributorRegisters volatile> m_distributor_registers;
-    Memory::TypedMapping<CPUInterfaceRegisters volatile> m_cpu_interface_registers;
+    Memory::TypedMapping<u8> m_distributor_registers_mapping;
+    Memory::TypedMapping<u8> m_cpu_interface_registers_mapping;
+    MMIORegion m_distributor_registers;
+    MMIORegion m_cpu_interface_registers;
 };
 
 }
