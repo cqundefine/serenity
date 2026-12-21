@@ -198,7 +198,7 @@ ErrorOr<void> MonitorSettingsWidget::load_current_settings()
     size_t virtual_screen_count = 0;
     for (size_t i = 0; i < m_screen_layout.screens.size(); i++) {
         String screen_display_name;
-        if (m_screen_layout.screens[i].mode == WindowServer::ScreenLayout::Screen::Mode::Device) {
+        if (m_screen_layout.screens[i].mode == Screen::ScreenLayout::Screen::Mode::Device) {
             if (auto edid = EDID::Parser::from_display_connector_device(m_screen_layout.screens[i].device.value()); !edid.is_error()) { // TODO: multihead
                 screen_display_name = TRY(display_name_from_edid(edid.value()));
                 TRY(m_screen_edids.try_append(edid.release_value()));

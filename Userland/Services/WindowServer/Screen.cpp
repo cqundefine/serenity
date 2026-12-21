@@ -26,7 +26,7 @@ namespace WindowServer {
 Vector<NonnullRefPtr<Screen>, default_screen_count> Screen::s_screens;
 Screen* Screen::s_main_screen { nullptr };
 Gfx::IntRect Screen::s_bounding_screens_rect {};
-ScreenLayout Screen::s_layout;
+::Screen::ScreenLayout Screen::s_layout;
 Vector<int, default_scale_factors_in_use_count> Screen::s_scale_factors_in_use;
 
 struct FlushRectData {
@@ -54,7 +54,7 @@ Screen const& ScreenInput::cursor_location_screen() const
     return *screen;
 }
 
-bool Screen::apply_layout(ScreenLayout&& screen_layout, ByteString& error_msg)
+bool Screen::apply_layout(::Screen::ScreenLayout&& screen_layout, ByteString& error_msg)
 {
     if (!screen_layout.is_valid(&error_msg))
         return false;
@@ -229,7 +229,7 @@ bool Screen::open_device()
     auto& info = screen_layout_info();
 
     switch (info.mode) {
-    case ScreenLayout::Screen::Mode::Device: {
+    case ::Screen::ScreenLayout::Screen::Mode::Device: {
         m_backend = make<HardwareScreenBackend>(info.device.value());
         auto return_value = m_backend->open();
         if (return_value.is_error()) {
@@ -240,7 +240,7 @@ bool Screen::open_device()
         set_resolution(true);
         return true;
     }
-    case ScreenLayout::Screen::Mode::Virtual: {
+    case ::Screen::ScreenLayout::Screen::Mode::Virtual: {
         m_backend = make<VirtualScreenBackend>();
         // Virtual device open should never fail.
         MUST(m_backend->open());
@@ -249,7 +249,7 @@ bool Screen::open_device()
         return true;
     }
     default:
-        dbgln("Unsupported screen type {}", ScreenLayout::Screen::mode_to_string(info.mode));
+        dbgln("Unsupported screen type {}", ::Screen::ScreenLayout::Screen::mode_to_string(info.mode));
         return false;
     }
 }

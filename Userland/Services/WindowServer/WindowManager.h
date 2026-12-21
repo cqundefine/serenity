@@ -17,12 +17,12 @@
 #include <LibGfx/Painter.h>
 #include <LibGfx/Palette.h>
 #include <LibGfx/Rect.h>
+#include <LibScreen/ScreenLayout.h>
 #include <WindowServer/Cursor.h>
 #include <WindowServer/Event.h>
 #include <WindowServer/KeymapSwitcher.h>
 #include <WindowServer/MenuManager.h>
 #include <WindowServer/ResizeDirection.h>
-#include <WindowServer/ScreenLayout.h>
 #include <WindowServer/SystemEffects.h>
 #include <WindowServer/WMConnectionFromClient.h>
 #include <WindowServer/WindowSwitcher.h>
@@ -147,8 +147,8 @@ public:
     Gfx::Font const& font() const;
     Gfx::Font const& window_title_font() const;
 
-    bool set_screen_layout(ScreenLayout&&, bool, ByteString&);
-    ScreenLayout get_screen_layout() const;
+    bool set_screen_layout(::Screen::ScreenLayout&&, bool, ByteString&);
+    ::Screen::ScreenLayout get_screen_layout() const;
     bool save_screen_layout(ByteString&);
 
     void set_key_repeat_initial_delay(int);

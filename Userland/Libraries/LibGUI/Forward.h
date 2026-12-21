@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <LibScreen/Forward.h>
 #include <LibSyntax/Forward.h>
 
 namespace GUI {
@@ -101,8 +102,4 @@ class ConnectionToWindowServer;
 enum class ModelRole;
 enum class SortOrder;
 
-}
-
-namespace WindowServer {
-class ScreenLayout;
 }

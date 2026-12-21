@@ -8,7 +8,6 @@
 #pragma once
 
 #include <LibIPC/ConnectionToServer.h>
-#include <WindowServer/ScreenLayout.h>
 #include <WindowServer/WindowManagerClientEndpoint.h>
 #include <WindowServer/WindowManagerServerEndpoint.h>
 

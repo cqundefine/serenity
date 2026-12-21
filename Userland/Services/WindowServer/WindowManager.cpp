@@ -120,7 +120,7 @@ Gfx::Font const& WindowManager::window_title_font() const
     return Gfx::FontDatabase::window_title_font();
 }
 
-bool WindowManager::set_screen_layout(ScreenLayout&& screen_layout, bool save, ByteString& error_msg)
+bool WindowManager::set_screen_layout(::Screen::ScreenLayout&& screen_layout, bool save, ByteString& error_msg)
 {
     if (!Screen::apply_layout(move(screen_layout), error_msg))
         return false;
@@ -145,7 +145,7 @@ bool WindowManager::set_screen_layout(ScreenLayout&& screen_layout, bool save, B
     return true;
 }
 
-ScreenLayout WindowManager::get_screen_layout() const
+::Screen::ScreenLayout WindowManager::get_screen_layout() const
 {
     return Screen::layout();
 }

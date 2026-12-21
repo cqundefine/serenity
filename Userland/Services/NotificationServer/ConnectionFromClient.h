@@ -7,9 +7,9 @@
 #pragma once
 
 #include <LibIPC/ConnectionFromClient.h>
+#include <LibScreen/ScreenLayout.h>
 #include <NotificationServer/NotificationClientEndpoint.h>
 #include <NotificationServer/NotificationServerEndpoint.h>
-#include <WindowServer/ScreenLayout.h>
 
 namespace NotificationServer {
 

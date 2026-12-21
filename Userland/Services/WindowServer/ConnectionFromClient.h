@@ -16,9 +16,9 @@
 #include <LibGfx/Bitmap.h>
 #include <LibGfx/Rect.h>
 #include <LibIPC/ConnectionFromClient.h>
+#include <LibScreen/ScreenLayout.h>
 #include <WindowServer/Event.h>
 #include <WindowServer/Menu.h>
-#include <WindowServer/ScreenLayout.h>
 #include <WindowServer/WindowClientEndpoint.h>
 #include <WindowServer/WindowServerEndpoint.h>
 
@@ -28,7 +28,6 @@ class Compositor;
 class Window;
 class Menu;
 class Menubar;
-class ScreenLayout;
 class WMConnectionFromClient;
 
 class ConnectionFromClient final
@@ -134,7 +133,7 @@ private:
     virtual void set_background_color(ByteString const&) override;
     virtual void set_wallpaper_mode(ByteString const&) override;
     virtual Messages::WindowServer::GetWallpaperResponse get_wallpaper() override;
-    virtual Messages::WindowServer::SetScreenLayoutResponse set_screen_layout(ScreenLayout const&, bool) override;
+    virtual Messages::WindowServer::SetScreenLayoutResponse set_screen_layout(::Screen::ScreenLayout const&, bool) override;
     virtual Messages::WindowServer::GetScreenLayoutResponse get_screen_layout() override;
     virtual Messages::WindowServer::SaveScreenLayoutResponse save_screen_layout() override;
     virtual Messages::WindowServer::ApplyWorkspaceSettingsResponse apply_workspace_settings(u32, u32, bool) override;

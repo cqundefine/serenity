@@ -27,7 +27,6 @@ set(SOURCES
     Screen.cpp
     HardwareScreenBackend.cpp
     VirtualScreenBackend.cpp
-    ScreenLayout.cpp
     Window.cpp
     WindowFrame.cpp
     WindowManager.cpp
@@ -45,5 +44,5 @@ set(GENERATED_SOURCES
 )
 
 serenity_bin(WindowServer)
-target_link_libraries(WindowServer PRIVATE LibCore LibFileSystem LibKeyboard LibGfx LibThreading LibIPC LibMain)
+target_link_libraries(WindowServer PRIVATE LibCore LibFileSystem LibKeyboard LibGfx LibScreen LibThreading LibIPC LibMain)
 serenity_install_headers(Services/WindowServer)

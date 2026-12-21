@@ -14,7 +14,7 @@
 #include <LibGUI/ComboBox.h>
 #include <LibGUI/RadioButton.h>
 #include <LibGUI/SettingsWindow.h>
-#include <WindowServer/ScreenLayout.h>
+#include <LibScreen/ScreenLayout.h>
 
 namespace DisplaySettings {
 
@@ -52,7 +52,7 @@ private:
 
     size_t m_selected_screen_index { 0 };
 
-    WindowServer::ScreenLayout m_screen_layout;
+    Screen::ScreenLayout m_screen_layout;
     Vector<String> m_screens;
     Vector<Optional<EDID::Parser>> m_screen_edids;
     Vector<Gfx::IntSize> m_resolutions;

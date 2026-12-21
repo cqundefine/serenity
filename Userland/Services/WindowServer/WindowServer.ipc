@@ -1,6 +1,7 @@
 #include <LibCore/AnonymousBuffer.h>
 #include <LibGfx/ShareableBitmap.h>
 #include <LibGfx/Color.h>
+#include <LibScreen/ScreenLayout.h>
 
 endpoint WindowServer
 {
@@ -116,8 +117,8 @@ endpoint WindowServer
     set_background_color(ByteString background_color) =|
     set_wallpaper_mode(ByteString mode) =|
 
-    set_screen_layout(::WindowServer::ScreenLayout screen_layout, bool save) => (bool success, ByteString error_msg)
-    get_screen_layout() => (::WindowServer::ScreenLayout screen_layout)
+    set_screen_layout(::Screen::ScreenLayout screen_layout, bool save) => (bool success, ByteString error_msg)
+    get_screen_layout() => (::Screen::ScreenLayout screen_layout)
     save_screen_layout() => (bool success, ByteString error_msg)
     show_screen_numbers(bool show) =|
 

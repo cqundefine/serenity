@@ -109,7 +109,6 @@ set(SOURCES
     RegularEditingEngine.cpp
     ResizeCorner.cpp
     RunningProcessesModel.cpp
-    ScreenLayout.cpp
     ScrollableContainerWidget.cpp
     Scrollbar.cpp
     SeparatorWidget.cpp
@@ -156,5 +155,5 @@ set(GENERATED_SOURCES
 )
 
 serenity_lib(LibGUI gui)
-target_link_libraries(LibGUI PRIVATE LibCore LibELF LibFileSystem LibGfx LibImageDecoderClient LibIPC LibThreading LibRegex LibConfig LibUnicode LibURL)
+target_link_libraries(LibGUI PRIVATE LibCore LibELF LibFileSystem LibGfx LibImageDecoderClient LibIPC LibScreen LibThreading LibRegex LibConfig LibUnicode LibURL)
 target_link_libraries(LibGUI PUBLIC LibSyntax)

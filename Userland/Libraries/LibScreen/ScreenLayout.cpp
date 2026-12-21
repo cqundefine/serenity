@@ -6,9 +6,9 @@
 
 #include <LibIPC/Decoder.h>
 #include <LibIPC/Encoder.h>
-#include <Services/WindowServer/ScreenLayout.h>
+#include <LibScreen/ScreenLayout.h>
 
-namespace WindowServer {
+namespace Screen {
 
 bool ScreenLayout::is_valid(ByteString* error_msg) const
 {
@@ -305,7 +305,7 @@ bool ScreenLayout::operator!=(ScreenLayout const& other) const
 namespace IPC {
 
 template<>
-ErrorOr<void> encode(Encoder& encoder, WindowServer::ScreenLayout::Screen const& screen)
+ErrorOr<void> encode(Encoder& encoder, Screen::ScreenLayout::Screen const& screen)
 {
     TRY(encoder.encode(screen.mode));
     TRY(encoder.encode(screen.device));
@@ -317,19 +317,19 @@ ErrorOr<void> encode(Encoder& encoder, WindowServer::ScreenLayout::Screen const&
 }
 
 template<>
-ErrorOr<WindowServer::ScreenLayout::Screen> decode(Decoder& decoder)
+ErrorOr<Screen::ScreenLayout::Screen> decode(Decoder& decoder)
 {
-    auto mode = TRY(decoder.decode<WindowServer::ScreenLayout::Screen::Mode>());
+    auto mode = TRY(decoder.decode<Screen::ScreenLayout::Screen::Mode>());
     auto device = TRY(decoder.decode<Optional<ByteString>>());
     auto location = TRY(decoder.decode<Gfx::IntPoint>());
     auto resolution = TRY(decoder.decode<Gfx::IntSize>());
     auto scale_factor = TRY(decoder.decode<int>());
 
-    return WindowServer::ScreenLayout::Screen { mode, device, location, resolution, scale_factor };
+    return Screen::ScreenLayout::Screen { mode, device, location, resolution, scale_factor };
 }
 
 template<>
-ErrorOr<void> encode(Encoder& encoder, WindowServer::ScreenLayout const& screen_layout)
+ErrorOr<void> encode(Encoder& encoder, Screen::ScreenLayout const& screen_layout)
 {
     TRY(encoder.encode(screen_layout.screens));
     TRY(encoder.encode(screen_layout.main_screen_index));
@@ -338,12 +338,12 @@ ErrorOr<void> encode(Encoder& encoder, WindowServer::ScreenLayout const& screen_
 }
 
 template<>
-ErrorOr<WindowServer::ScreenLayout> decode(Decoder& decoder)
+ErrorOr<Screen::ScreenLayout> decode(Decoder& decoder)
 {
-    auto screens = TRY(decoder.decode<Vector<WindowServer::ScreenLayout::Screen>>());
+    auto screens = TRY(decoder.decode<Vector<Screen::ScreenLayout::Screen>>());
     auto main_screen_index = TRY(decoder.decode<unsigned>());
 
-    return WindowServer::ScreenLayout { move(screens), main_screen_index };
+    return Screen::ScreenLayout { move(screens), main_screen_index };
 }
 
 }

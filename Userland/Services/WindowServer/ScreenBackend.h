@@ -6,10 +6,10 @@
 
 #pragma once
 
-#include "ScreenLayout.h"
 #include <AK/Error.h>
 #include <AK/Span.h>
 #include <LibGfx/Color.h>
+#include <LibScreen/ScreenLayout.h>
 #include <sys/ioctl.h>
 
 namespace WindowServer {

@@ -7,7 +7,7 @@
 #pragma once
 
 #include <LibIPC/ConnectionToServer.h>
-#include <WindowServer/ScreenLayout.h>
+#include <LibScreen/ScreenLayout.h>
 #include <WindowServer/WindowClientEndpoint.h>
 #include <WindowServer/WindowServerEndpoint.h>
 

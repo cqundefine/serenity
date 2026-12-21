@@ -13,7 +13,7 @@
 #include <LibGfx/Size.h>
 #include <LibIPC/Forward.h>
 
-namespace WindowServer {
+namespace Screen {
 
 class ScreenLayout {
 public:
@@ -73,15 +73,15 @@ public:
 namespace IPC {
 
 template<>
-ErrorOr<void> encode(Encoder&, WindowServer::ScreenLayout::Screen const&);
+ErrorOr<void> encode(Encoder&, Screen::ScreenLayout::Screen const&);
 
 template<>
-ErrorOr<WindowServer::ScreenLayout::Screen> decode(Decoder&);
+ErrorOr<Screen::ScreenLayout::Screen> decode(Decoder&);
 
 template<>
-ErrorOr<void> encode(Encoder&, WindowServer::ScreenLayout const&);
+ErrorOr<void> encode(Encoder&, Screen::ScreenLayout const&);
 
 template<>
-ErrorOr<WindowServer::ScreenLayout> decode(Decoder&);
+ErrorOr<Screen::ScreenLayout> decode(Decoder&);
 
 }

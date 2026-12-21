@@ -363,10 +363,10 @@ Messages::WindowServer::GetWallpaperResponse ConnectionFromClient::get_wallpaper
     return Compositor::the().wallpaper_bitmap()->to_shareable_bitmap();
 }
 
-Messages::WindowServer::SetScreenLayoutResponse ConnectionFromClient::set_screen_layout(ScreenLayout const& screen_layout, bool save)
+Messages::WindowServer::SetScreenLayoutResponse ConnectionFromClient::set_screen_layout(::Screen::ScreenLayout const& screen_layout, bool save)
 {
     ByteString error_msg;
-    bool success = WindowManager::the().set_screen_layout(ScreenLayout(screen_layout), save, error_msg);
+    bool success = WindowManager::the().set_screen_layout(::Screen::ScreenLayout(screen_layout), save, error_msg);
     return { success, move(error_msg) };
 }
 

@@ -8,7 +8,6 @@
 #include "Compositor.h"
 #include "EventLoop.h"
 #include "Screen.h"
-#include "ScreenLayout.h"
 #include "WindowManager.h"
 #include <LibCore/ConfigFile.h>
 #include <LibCore/DirIterator.h>
@@ -17,6 +16,7 @@
 #include <LibGfx/Palette.h>
 #include <LibGfx/SystemTheme.h>
 #include <LibMain/Main.h>
+#include <LibScreen/ScreenLayout.h>
 #include <signal.h>
 #include <sys/devices/gpu.h>
 
@@ -24,7 +24,7 @@ namespace WindowServer {
 RefPtr<Core::ConfigFile> g_config;
 }
 
-static bool try_auto_add_display_connector(WindowServer::ScreenLayout& screen_layout, ByteString const& device_path)
+static bool try_auto_add_display_connector(Screen::ScreenLayout& screen_layout, ByteString const& device_path)
 {
     int display_connector_fd = open(device_path.characters(), O_RDWR | O_CLOEXEC);
     if (display_connector_fd < 0) {
@@ -54,7 +54,7 @@ static bool try_auto_add_display_connector(WindowServer::ScreenLayout& screen_la
     }
 
     auto append_screen = [&](Gfx::IntRect const& new_screen_rect) {
-        screen_layout.screens.append({ .mode = WindowServer::ScreenLayout::Screen::Mode::Device,
+        screen_layout.screens.append({ .mode = Screen::ScreenLayout::Screen::Mode::Device,
             .device = device_path,
             .location = new_screen_rect.location(),
             .resolution = new_screen_rect.size(),
@@ -162,7 +162,7 @@ ErrorOr<int> serenity_main(Main::Arguments)
     // First check which screens are explicitly configured
     {
         AK::HashTable<ByteString> fb_devices_configured;
-        WindowServer::ScreenLayout screen_layout;
+        Screen::ScreenLayout screen_layout;
         ByteString error_msg;
 
         auto add_unconfigured_display_connector_devices = [&]() -> ErrorOr<void> {
@@ -203,7 +203,7 @@ ErrorOr<int> serenity_main(Main::Arguments)
 
         if (screen_layout.load_config(*WindowServer::g_config, &error_msg)) {
             for (auto& screen_info : screen_layout.screens)
-                if (screen_info.mode == WindowServer::ScreenLayout::Screen::Mode::Device)
+                if (screen_info.mode == Screen::ScreenLayout::Screen::Mode::Device)
                     fb_devices_configured.set(screen_info.device.value());
 
             TRY(add_unconfigured_display_connector_devices());

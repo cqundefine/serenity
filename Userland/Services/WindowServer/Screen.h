@@ -9,13 +9,13 @@
 
 #include "HardwareScreenBackend.h"
 #include "ScreenBackend.h"
-#include "ScreenLayout.h"
 #include <AK/OwnPtr.h>
 #include <Kernel/API/KeyCode.h>
 #include <LibGfx/Bitmap.h>
 #include <LibGfx/Color.h>
 #include <LibGfx/Rect.h>
 #include <LibGfx/Size.h>
+#include <LibScreen/ScreenLayout.h>
 
 struct MousePacket;
 
@@ -81,8 +81,8 @@ public:
     }
     ~Screen();
 
-    static bool apply_layout(ScreenLayout&&, ByteString&);
-    static ScreenLayout const& layout() { return s_layout; }
+    static bool apply_layout(::Screen::ScreenLayout&&, ByteString&);
+    static ::Screen::ScreenLayout const& layout() { return s_layout; }
 
     static Screen& main()
     {
@@ -195,13 +195,13 @@ private:
 
     void set_index(size_t index) { m_index = index; }
     void update_virtual_and_physical_rects();
-    ScreenLayout::Screen& screen_layout_info() { return s_layout.screens[m_index]; }
-    ScreenLayout::Screen const& screen_layout_info() const { return s_layout.screens[m_index]; }
+    ::Screen::ScreenLayout::Screen& screen_layout_info() { return s_layout.screens[m_index]; }
+    ::Screen::ScreenLayout::Screen const& screen_layout_info() const { return s_layout.screens[m_index]; }
 
     static Vector<NonnullRefPtr<Screen>, default_screen_count> s_screens;
     static Screen* s_main_screen;
     static Gfx::IntRect s_bounding_screens_rect;
-    static ScreenLayout s_layout;
+    static ::Screen::ScreenLayout s_layout;
     static Vector<int, default_scale_factors_in_use_count> s_scale_factors_in_use;
     size_t m_index { 0 };
 
