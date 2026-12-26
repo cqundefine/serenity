@@ -54,10 +54,9 @@ ErrorOr<void> VMWareDisplayConnector::flush_rectangle(size_t, FBRect const&)
     return {};
 }
 
-ErrorOr<void> VMWareDisplayConnector::set_mode_setting(ModeSetting const& mode_setting)
+ErrorOr<void> VMWareDisplayConnector::perform_mode_setting_locked(ModeSetting const& mode_setting)
 {
-    SpinlockLocker locker(m_modeset_lock);
-    VERIFY(m_console);
+    VERIFY(m_modeset_lock.is_locked());
     size_t width = mode_setting.horizontal_active;
     size_t height = mode_setting.vertical_active;
 
@@ -66,9 +65,6 @@ ErrorOr<void> VMWareDisplayConnector::set_mode_setting(ModeSetting const& mode_s
 
     TRY(m_parent_adapter->modeset_primary_screen_resolution({}, width, height));
 
-    m_console->set_resolution(width, height, width * sizeof(u32));
-
-    m_current_mode_setting = mode_setting;
     return {};
 }
 
